@@ -14,6 +14,7 @@ public class Robot {
     public Drivetrain drivetrain;
     //public ShootPoseRed shootPoseRed;
     //public ShootPoseBlue shootPoseBlue;
+    //public RedAutoTurn redAutoTurn;
 
     public Robot(OpMode opMode) {
         hardwareMap = opMode.hardwareMap;
@@ -21,6 +22,7 @@ public class Robot {
         launcher = new Launcher(this);
         //intake = new Intake(this);
         drivetrain = new Drivetrain(this);
+        //redAutoTurn = new RedAutoTurn(this);
     }
 }
 

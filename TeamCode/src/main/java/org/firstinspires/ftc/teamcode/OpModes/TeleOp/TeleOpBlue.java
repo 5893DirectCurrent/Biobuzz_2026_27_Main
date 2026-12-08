@@ -33,6 +33,7 @@ public class TeleOpBlue extends RobotOpMode {
                     gamepad1.right_stick_x
             );
 
+
         //Gamepad1/Driver
         if(gamepad1.left_bumper) {
             robot.drivetrain.drivePower = robot.drivetrain.slow;

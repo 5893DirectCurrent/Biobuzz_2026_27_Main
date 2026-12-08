@@ -1,6 +1,6 @@
-package org.firstinspires.ftc.teamcode.subsystems;
+/*package org.firstinspires.ftc.teamcode.subsystems;
 
-/*import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
@@ -19,7 +19,7 @@ public class ShootPoseRed {
     Robot robot;
     public PoseFactory poseFactory = PoseFactory.degrees();
     public Follower follower;
-    public Pose startPoseTele = poseFactory.of(
+    public Pose currentPose = poseFactory.of(
             robot.drivetrain.pinpointOdometry.getEncoderX(),
             robot.drivetrain.pinpointOdometry.getEncoderY(),
             robot.drivetrain.pinpointOdometry.getHeading(AngleUnit.DEGREES)
@@ -36,10 +36,10 @@ public class ShootPoseRed {
     }
 
     public Path goShootLeft() {
-        return curve(startPoseTele, shootCurveTeleL, shootPoseTeleL).linear(startPoseTele, shootCurveTeleL);
+        return curve(currentPose, shootCurveTeleL, shootPoseTeleL).linear(currentPose, shootCurveTeleL);
     }
     public Path goShootRight() {
-        return curve(startPoseTele, shootCurveTeleR, shootPoseTeleR).linear(startPoseTele, shootPoseTeleR);
+        return curve(currentPose, shootCurveTeleR, shootPoseTeleR).linear(currentPose, shootPoseTeleR);
     }
 
     public void runToLeft() {

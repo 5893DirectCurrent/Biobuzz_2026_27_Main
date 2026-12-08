@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
@@ -32,7 +33,7 @@ public class Drivetrain {
 
     //Field Centric
     public GoBildaPinpointDriver pinpointOdometry;
-    public IMU imu;
+    //public IMU imu;
     public boolean RobotCentric = false;
 
     //Hardware mapping
@@ -55,14 +56,14 @@ public class Drivetrain {
         backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         pinpointOdometry = robot.hardwareMap.get(GoBildaPinpointDriver.class, "Pinpoint");
-        imu = robot.hardwareMap.get(IMU.class, "IMU");
+        //imu = robot.hardwareMap.get(IMU.class, "IMU");
 
-        RevHubOrientationOnRobot RevOrientation = new RevHubOrientationOnRobot(
+        /*RevHubOrientationOnRobot RevOrientation = new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
                 RevHubOrientationOnRobot.UsbFacingDirection.UP
-        );
+        );*/
 
-        imu.initialize(new IMU.Parameters(RevOrientation));
+        //imu.initialize(new IMU.Parameters(RevOrientation));
     }
 
     public void robotCentric(double forward, double strafe, double turn) {
@@ -94,24 +95,24 @@ public class Drivetrain {
     public void fieldCentric(double forward, double strafe, double turn) {
         //Math
         //Pinpoint
-        /*Pose2D currentPos = pinpointOdometry.getPosition();
+        Pose2D currentPos = pinpointOdometry.getPosition();
         double heading = currentPos.getHeading(AngleUnit.RADIANS);
-        //double cosAngle = Math.cos((Math.PI / 2)-heading);
-        //double sinAngle = Math.sin((Math.PI / 2)-heading);
-        double theta = Math.atan2(forward, strafe);
-        double r = Math.hypot(strafe, forward);
-        theta = AngleUnit.normalizeRadians(theta - heading);
-        //double fieldStrafe = -forward * sinAngle + strafe * cosAngle;
-        //double fieldForward = forward * cosAngle + strafe * sinAngle;
-        double fieldForward = r * Math.sin(theta);
-        double fieldStrafe = r * Math.cos(theta);*/
+        double cosAngle = Math.cos((Math.PI / 2)-heading);
+        double sinAngle = Math.sin((Math.PI / 2)-heading);
+        //double theta = Math.atan2(forward, strafe);
+        //double r = Math.hypot(strafe, forward);
+        //theta = AngleUnit.normalizeRadians(theta - heading);
+        double fieldStrafe = -forward * sinAngle + strafe * cosAngle;
+        double fieldForward = forward * cosAngle + strafe * sinAngle;
+        //double fieldForward = r * Math.sin(theta);
+        //double fieldStrafe = r * Math.cos(theta);
 
         //IMU
-        double theta = Math.atan2(forward, strafe);
+        /*double theta = Math.atan2(forward, strafe);
         double r = Math.hypot(strafe, forward);
         theta = AngleUnit.normalizeRadians(theta - imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
         double fieldForward = r * Math.sin(theta);
-        double fieldStrafe = r * Math.cos(theta);
+        double fieldStrafe = r * Math.cos(theta);*/
 
         frontLeftSpeedF = fieldForward + fieldStrafe + turn;
         frontRightSpeedF = fieldForward - fieldStrafe - turn;
@@ -131,9 +132,9 @@ public class Drivetrain {
 
         if(!RobotCentric) {
             frontLeftDrive.setPower(frontLeftSpeedF * drivePower);
-            frontRightDrive.setPower(frontRightSpeedF);
-            backLeftDrive.setPower(backLeftSpeedF);
-            backRightDrive.setPower(backRightSpeedF);
+            frontRightDrive.setPower(frontRightSpeedF * drivePower);
+            backLeftDrive.setPower(backLeftSpeedF * drivePower);
+            backRightDrive.setPower(backRightSpeedF * drivePower);
         }
 
     }

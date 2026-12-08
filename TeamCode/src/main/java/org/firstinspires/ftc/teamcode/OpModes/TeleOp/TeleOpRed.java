@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
+import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
@@ -34,6 +35,14 @@ public class TeleOpRed extends RobotOpMode {
             );
 
         //Gamepad1/Driver
+        /*if(gamepad1.a) {
+            robot.redAutoTurn.tracking();
+        } else {
+            robot.redAutoTurn.notTracking();
+        }*/
+
+        //ManualDrive.headingLock();
+
         if(gamepad1.left_bumper) {
             robot.drivetrain.drivePower = robot.drivetrain.slow;
         } else {
@@ -56,7 +65,7 @@ public class TeleOpRed extends RobotOpMode {
 
         //Pinpoint
         if(gamepad1.y) {
-            robot.drivetrain.pinpointOdometry.setHeading(0, AngleUnit.DEGREES);
+            robot.drivetrain.pinpointOdometry.setHeading(0, AngleUnit.RADIANS);
         }
 
         //IMU
