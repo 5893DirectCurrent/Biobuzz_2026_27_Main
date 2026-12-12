@@ -9,9 +9,11 @@ import com.pedropathing.math.Pose;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class RedAutoTurn {
     Robot robot;
+
     public double heading;
     public double aimHeading;
     public double goalXDiff = 58.75;
@@ -19,10 +21,13 @@ public class RedAutoTurn {
     public boolean facingGoal = false;
 
     public RedAutoTurn(Robot robot) {
-        goalXDiff = 58.75 - robot.drivetrain.pinpointOdometry.getPosX(DistanceUnit.INCH);
-        goalYDiff = 70.75 - robot.drivetrain.pinpointOdometry.getPosY(DistanceUnit.INCH);
+        //goalXDiff = 58.75 - robot.follower.pose().x();
+        //goalYDiff = 70.75 - robot.follower.pose().y();
 
-        aimHeading = Math.atan2(goalYDiff, goalXDiff);
+        aimHeading = Math.atan2(
+                goalYDiff - robot.drivetrain.pinpointOdometry.getPosY(DistanceUnit.INCH),
+                goalXDiff - robot.drivetrain.pinpointOdometry.getPosX(DistanceUnit.INCH)
+        );
 
         heading = robot.drivetrain.pinpointOdometry.getHeading(AngleUnit.RADIANS);
     }

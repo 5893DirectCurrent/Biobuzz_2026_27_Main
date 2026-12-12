@@ -1,20 +1,22 @@
-/*package org.firstinspires.ftc.teamcode.subsystems;
+package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.Robot.Robot;
 
 public class Intake {
-    public DcMotor intake = null;
+    Robot robot;
+    public CRServo intake = null;
     public boolean activated;
     public boolean outtake = false;
 
     public Intake(Robot robot) {
-        intake = robot.hardwareMap.get(DcMotor.class, "Intake");
+        intake = robot.hardwareMap.get(CRServo.class, "IntakeServo");
     }
 
     public void setPower(double power) {
@@ -45,10 +47,11 @@ public class Intake {
             }
 
             if(outtake) {
-                intake.setDirection(DcMotor.Direction.REVERSE);
+                intake.setDirection(CRServo.Direction.FORWARD);
+                robot.launcher.runTransfer(-1);
             } else {
-                intake.setDirection(DcMotor.Direction.FORWARD);
+                intake.setDirection(DcMotor.Direction.REVERSE);
             }
         });
     }
-}*/
+}

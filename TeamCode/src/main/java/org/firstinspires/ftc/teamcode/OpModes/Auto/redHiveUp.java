@@ -1,60 +1,69 @@
 package org.firstinspires.ftc.teamcode.OpModes.Auto;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import static java.lang.Thread.sleep;
-
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
 
-@Autonomous(name="RedHiveUp")
+@Autonomous(name="Red Hive Up")
 public class redHiveUp extends RobotOpMode {
-    Robot robot;
+    protected Robot robot;
     public PoseFactory poseFactory = PoseFactory.degrees();
-    Follower follower;
-    Pose startPose = poseFactory.of(58.75, 7.75, 90);
-    Pose park = poseFactory.of(13.75, 94.75, 270);
-    Pose parkCurve = poseFactory.of(19.75, 46.75, 0);
+    Pose startPose = poseFactory.of(55.75, 7.75, 90);
+    Pose flower = poseFactory.of(15.75, 46.75, 90);
+    Pose park = poseFactory.of(15.75, 92.75, 90);
 
-    private Path park() {
-        return curve(startPose, parkCurve, park).linear(startPose, park);
+    public Path intake() {
+        return line(startPose, flower).linear(startPose, flower);
+    }
+
+    public Path park() {
+        return line(flower, park).linear(flower, park);
     }
 
     public Command auto() {
         return sequential(
-                //robot.intake.on(),
-                follow(follower, park())
+                follow(robot.follower, intake()),
+                follow(robot.follower, park())
         );
     }
 
     @Override
     public void init() {
-        robot.drivetrain.pinpointOdometry.setPosX(58.75, DistanceUnit.INCH);
-        robot.drivetrain.pinpointOdometry.setPosX(7.75, DistanceUnit.INCH);
-        robot.drivetrain.pinpointOdometry.setHeading(90, AngleUnit.DEGREES);
-        follower.setPose(startPose);
+        robot = new Robot(this);
+
+        Scheduler.reset();
+
+        robot.follower.setPose(startPose);
+
+        robot.drivetrain.pinpointOdometry.update();
+        robot.follower.update();
     }
 
     @Override
     public void start() {
+        schedule(auto());
     }
 
     @Override
     public void loop() {
-        follower.update();
+        robot.follower.update();
+        Scheduler.execute();
 
-        super.loop();
+        robot.drivetrain.pinpointOdometry.update();
+    }
+
+    @Override
+    public void stop() {
+        autoEnd = robot.follower.pose();
     }
 }

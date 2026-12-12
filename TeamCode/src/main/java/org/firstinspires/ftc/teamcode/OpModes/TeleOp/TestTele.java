@@ -139,42 +139,45 @@ public class TestTele extends LinearOpMode {
             double backLeftPower = forward - strafe + turn;
             double backRightPower = forward + strafe - turn;
 
+            if(manual) {
+
+                if (frontLeftPower < 1 && frontLeftPower > 0) {
+                    frontLeftPower = 1;
+                }
+
+                if (frontRightPower < 1 && frontRightPower > 0) {
+                    frontRightPower = 1;
+                }
+
+                if (backLeftPower < 1 && backLeftPower > 0) {
+                    backLeftPower = 1;
+                }
+
+                if (backRightPower < 1 && backRightPower > 0) {
+                    backRightPower = 1;
+                }
+
+                if (frontLeftPower < 0 && frontLeftPower > -1) {
+                    frontLeftPower = -1;
+                }
+
+                if (frontRightPower < 0 && frontRightPower > -1) {
+                    frontRightPower = -1;
+                }
+
+                if (backLeftPower < 0 && backLeftPower > -1) {
+                    backLeftPower = -1;
+                }
+
+                if (backRightPower < 0 && backRightPower > -1) {
+                    backRightPower = -1;
+                }
+            }
+
             double frontLeftPower2 = frontLeftPower * drivePower;
             double frontRightPower2 = frontRightPower * drivePower;
             double backLeftPower2 = backLeftPower * drivePower;
             double backRightPower2 = backRightPower * drivePower;
-
-            if(frontLeftPower2 < drivePower & frontLeftPower > 0) {
-                frontLeftPower2 = drivePower;
-            }
-
-            if(frontRightPower2 < drivePower & frontRightPower > 0) {
-                frontRightPower = drivePower;
-            }
-
-            if(backLeftPower2 < drivePower & backLeftPower > 0) {
-                backLeftPower2 = drivePower;
-            }
-
-            if(backRightPower2 < drivePower & backRightPower > 0) {
-                backRightPower2 = drivePower;
-            }
-
-            if(frontLeftPower2 < 0 & frontLeftPower > -drivePower) {
-                frontLeftPower2 = -drivePower;
-            }
-
-            if(frontRightPower2 < 0 & frontRightPower > -drivePower) {
-                frontRightPower2 = -drivePower;
-            }
-
-            if(backLeftPower2 < 0 & backLeftPower > -drivePower) {
-                backLeftPower2 = -drivePower;
-            }
-
-            if(backRightPower2 < 0 & backRightPower > -drivePower) {
-                backRightPower2 = -drivePower;
-            }
 
             frontLeftDrive.setPower(frontLeftPower2);
             frontRightDrive.setPower(frontRightPower2);
