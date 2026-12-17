@@ -26,9 +26,6 @@ public abstract class RobotOpMode extends OpMode {
                 robot.drivetrain.periodic(),
                 robot.launcher.periodic(),
                 robot.intake.periodic()
-                //robot.shootPoseRed.periodic(),
-                //robot.shootPoseBlue.periodic()
-                //robot.redAutoTurn.periodic()
         );
         robot.drivetrain.pinpointOdometry.update();
         robot.follower.update();
@@ -40,8 +37,6 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void init_loop() {
-        Scheduler.execute();
-        robot.drivetrain.pinpointOdometry.update();
     }
 
     @Override

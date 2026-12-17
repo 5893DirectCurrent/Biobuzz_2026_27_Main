@@ -16,6 +16,7 @@ public class Intake {
     public boolean outtake = false;
 
     public Intake(Robot robot) {
+
         intake = robot.hardwareMap.get(CRServo.class, "IntakeServo");
     }
 
@@ -48,7 +49,6 @@ public class Intake {
 
             if(outtake) {
                 intake.setDirection(CRServo.Direction.FORWARD);
-                robot.launcher.runTransfer(-1);
             } else {
                 intake.setDirection(DcMotor.Direction.REVERSE);
             }

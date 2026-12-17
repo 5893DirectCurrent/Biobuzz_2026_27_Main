@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.OpModes.TeleOp;
 
-import com.pedropathing.controllers.Controller;
-import com.pedropathing.controllers.PIDController;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -12,43 +10,17 @@ import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name="redSide", group="Linear OpMode")
+@TeleOp(name="Red TeleOp", group="Linear OpMode")
 public class TeleOpRed extends RobotOpMode {
     @Override
     public void init() {
+        robot.drivetrain.redInit();
         super.init();
     }
 
     @Override
     public void loop() {
         super.loop();
-
-        robot.drivetrain.aimHeading = Math.atan2(
-                robot.drivetrain.redGoalYDiff - robot.follower.pose().y(),
-                robot.drivetrain.redGoalXDiff - robot.follower.pose().x()
-        );
-
-        DrivePowers fieldCentric = ManualDrive.fieldCentric(
-                -gamepad1.left_stick_y * robot.drivetrain.drivePower,
-                -gamepad1.left_stick_x * robot.drivetrain.drivePower,
-                -gamepad1.right_stick_x * robot.drivetrain.drivePower,
-                 robot.follower.pose().heading()
-        );
-
-        DrivePowers aim = ManualDrive.headingLock(
-                robot.follower, Constants.foresightConfig.headingFeedback.get(),
-                ManualDrive.fieldCentric(
-                        -gamepad1.left_stick_y * .5,
-                        -gamepad1.left_stick_x * .5,
-                        -gamepad1.right_stick_x * .5,
-                        robot.follower.pose().heading()
-                ),
-                robot.drivetrain.aimHeading,
-                Constants.foresightConfig.headingBrakeCoefficients.get().x(),
-                Constants.foresightConfig.headingBrakeCoefficients.get().y(),
-                .65
-        );
-
         //Gamepad1/Driver
 
         if (gamepad1.left_bumper) {
@@ -57,7 +29,7 @@ public class TeleOpRed extends RobotOpMode {
             robot.drivetrain.drivePower = 1;
         }
 
-        if (gamepad1.right_trigger > 0.5) {
+        if (gamepad1.right_trigger > 0.5 || gamepad2.a) {
             robot.intake.on();
         } else {
             robot.intake.off();
@@ -76,40 +48,55 @@ public class TeleOpRed extends RobotOpMode {
         }
 
         if(gamepad1.a) {
-            robot.follower.manual(aim);
+            robot.drivetrain.targeting();
         } else {
-            robot.follower.manual(fieldCentric);
+            robot.drivetrain.driving();
         }
 
         if(gamepad1.share) {
             robot.follower.setPose(robot.drivetrain.redResetPose);
         }
 
+        if(gamepad1.left_bumper) {
+            robot.drivetrain.slow();
+        } else {
+            robot.drivetrain.fast();
+        }
+
         //Gamepad2/Operator
         if(gamepad2.a) {
             robot.launcher.on();
+            robot.intake.on();
         } else {
             robot.launcher.off();
         }
 
         if(gamepad2.leftBumperWasReleased() & robot.launcher.shootPow < 1) {
-            robot.launcher.positivePow();
+            robot.launcher.negativeLowPow();
         }
 
         if(gamepad2.rightBumperWasReleased() & robot.launcher.shootPow > 0) {
-            robot.launcher.negativePow();
+            robot.launcher.positiveLowPow();
         }
 
-        telemetry.addData("Forward", fieldCentric.forward());
-        telemetry.addData("Strafe", fieldCentric.strafe());
-        telemetry.addData("Turn", fieldCentric.turn());
+        if(gamepad2.leftTriggerWasReleased() & robot.launcher.shootPow < 1) {
+            robot.launcher.negativeHighPow();
+        }
+
+        if(gamepad2.rightTriggerWasReleased() & robot.launcher.shootPow > 0) {
+            robot.launcher.positiveHighPow();
+        }
+
+        telemetry.addData("Forward", robot.drivetrain.fieldCentric.forward());
+        telemetry.addData("Strafe", robot.drivetrain.fieldCentric.strafe());
+        telemetry.addData("Turn", robot.drivetrain.fieldCentric.turn());
 
         telemetry.addData("X cord", robot.drivetrain.pinpointOdometry.getPosX(DistanceUnit.INCH));
         telemetry.addData("Y cord", robot.drivetrain.pinpointOdometry.getPosY(DistanceUnit.INCH));
         telemetry.addData("Heading", robot.drivetrain.pinpointOdometry.getHeading(AngleUnit.DEGREES));
-        telemetry.addData("Aim Heading", Math.toDegrees(robot.drivetrain.aimHeading));
+        telemetry.addData("Aim Heading", Math.toDegrees(robot.drivetrain.aimHeading()));
 
-        telemetry.addData("Shoot Power", robot.launcher.shootPow);
+        telemetry.addData("Shoot Power", -0.000844281 * Math.pow(robot.launcher.goalDist(), 2) + 0.0931849 * robot.launcher.goalDist() - 1.5631);
 
         telemetry.update();
         robot.drivetrain.pinpointOdometry.update();

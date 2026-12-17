@@ -11,47 +11,17 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Robot.RobotOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp(name="blueSide", group="Linear OpMode")
+@TeleOp(name="Blue TeleOp", group="Linear OpMode")
 public class TeleOpBlue extends RobotOpMode {
 
     @Override
     public void init() {
+        robot.drivetrain.blueInit();
         super.init();
     }
 
     @Override
-    public void start() {
-    }
-
-    @Override
     public void loop() {
-        robot.drivetrain.aimHeading = Math.atan2(
-                robot.drivetrain.blueGoalYDiff - robot.follower.pose().y(),
-                robot.drivetrain.blueGoalXDiff - robot.follower.pose().x()
-        );
-
-        DrivePowers fieldCentric = ManualDrive.fieldCentric(
-                gamepad1.left_stick_y * robot.drivetrain.drivePower,
-                gamepad1.left_stick_x * robot.drivetrain.drivePower,
-                gamepad1.right_stick_x * robot.drivetrain.drivePower,
-                robot.follower.pose().heading()
-        );
-
-        DrivePowers aim = ManualDrive.headingLock(
-                robot.follower, Constants.foresightConfig.headingFeedback.get(),
-                ManualDrive.fieldCentric(
-                        gamepad1.left_stick_y * .5,
-                        gamepad1.left_stick_x * .5,
-                        gamepad1.right_stick_x * .5,
-                        robot.follower.pose().heading()
-                ),
-                robot.drivetrain.aimHeading,
-                Constants.foresightConfig.headingBrakeCoefficients.get().x(),
-                Constants.foresightConfig.headingBrakeCoefficients.get().y(),
-                .65
-        );
-
-
         //Gamepad1/Driver
         if(gamepad1.left_bumper) {
             robot.drivetrain.drivePower = robot.drivetrain.slow;
@@ -59,7 +29,7 @@ public class TeleOpBlue extends RobotOpMode {
             robot.drivetrain.drivePower = 1;
         }
 
-        if(gamepad1.right_trigger > 0.5) {
+        if(gamepad1.right_trigger > 0.5 || gamepad2.a) {
             robot.intake.on();
         } else {
             robot.intake.off();
@@ -79,9 +49,9 @@ public class TeleOpBlue extends RobotOpMode {
         }
 
         if(gamepad1.a) {
-            robot.follower.manual(aim);
+            robot.drivetrain.targeting();
         } else {
-            robot.follower.manual(fieldCentric);
+            robot.drivetrain.driving();
         }
 
         if(gamepad1.share) {
@@ -91,26 +61,35 @@ public class TeleOpBlue extends RobotOpMode {
         //Gamepad2/Operator
         if(gamepad2.a) {
             robot.launcher.on();
+            robot.intake.on();
         } else {
             robot.launcher.off();
         }
 
         if(gamepad2.leftBumperWasReleased() & robot.launcher.shootPow < 1) {
-            robot.launcher.positivePow();
+            robot.launcher.negativeLowPow();
         }
 
         if(gamepad2.rightBumperWasReleased() & robot.launcher.shootPow > 0) {
-            robot.launcher.negativePow();
+            robot.launcher.positiveLowPow();
         }
 
-        telemetry.addData("Forward", fieldCentric.forward());
-        telemetry.addData("Strafe", fieldCentric.strafe());
-        telemetry.addData("Turn", fieldCentric.turn());
+        if(gamepad2.leftTriggerWasReleased() & robot.launcher.shootPow < 1) {
+            robot.launcher.negativeHighPow();
+        }
+
+        if(gamepad2.rightTriggerWasReleased() & robot.launcher.shootPow > 0) {
+            robot.launcher.positiveHighPow();
+        }
+
+        telemetry.addData("Forward", robot.drivetrain.fieldCentric.forward());
+        telemetry.addData("Strafe", robot.drivetrain.fieldCentric.strafe());
+        telemetry.addData("Turn", robot.drivetrain.fieldCentric.turn());
 
         telemetry.addData("X cord", robot.drivetrain.pinpointOdometry.getPosX(DistanceUnit.INCH));
         telemetry.addData("Y cord", robot.drivetrain.pinpointOdometry.getPosY(DistanceUnit.INCH));
         telemetry.addData("Heading", robot.drivetrain.pinpointOdometry.getHeading(AngleUnit.DEGREES));
-        telemetry.addData("Aim Heading", Math.toDegrees(robot.drivetrain.aimHeading));
+        telemetry.addData("Aim Heading", Math.toDegrees(robot.drivetrain.aimHeading()));
 
         telemetry.addData("Shoot Power", robot.launcher.shootPow);
 

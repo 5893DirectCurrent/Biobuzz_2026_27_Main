@@ -34,10 +34,15 @@ public class redHiveDown extends RobotOpMode {
     @Override
     public void init() {
         robot = new Robot(this);
-
         Scheduler.reset();
-
         robot.follower.setPose(startPose);
+        robot.drivetrain.redInit();
+
+        schedule(
+                robot.drivetrain.periodic(),
+                robot.launcher.periodic(),
+                robot.intake.periodic()
+        );
 
         robot.drivetrain.pinpointOdometry.update();
         robot.follower.update();
